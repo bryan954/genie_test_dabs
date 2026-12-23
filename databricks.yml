@@ -1,0 +1,52 @@
+bundle:
+  name: genie_agents
+  engine: direct
+
+python:
+  mutators:
+    - genie_agent_retarget:retarget_genie_spaces
+
+variables:
+  catalog_name:
+    description: Catalogo de Unity Catalog del ambiente destino.
+
+  schema_name:
+    description: Esquema de Unity Catalog del ambiente destino.
+
+  warehouse_id:
+    description: ID del SQL Warehouse obtenido por nombre en el workspace destino.
+    lookup:
+      warehouse: Serverless Starter Warehouse
+
+  genie_table_mapping:
+    type: complex
+    description: Mapeo de referencias de Unity Catalog por ambiente.
+    default:
+      samples.bakehouse: ${var.catalog_name}.${var.schema_name}
+
+include:
+  - resources/*.yml
+
+targets:
+  dev:
+    default: true
+    mode: development
+    variables:
+      catalog_name: genie_dev
+      schema_name: bakehouse_dev
+
+  cert:
+    mode: production
+    workspace:
+      root_path: /Workspace/Deployments/${bundle.name}/${bundle.target}
+    variables:
+      catalog_name: genie_cert
+      schema_name: bakehouse_cert
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Deployments/${bundle.name}/${bundle.target}
+    variables:
+      catalog_name: genie_prod
+      schema_name: bakehouse_prod

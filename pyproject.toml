@@ -1,0 +1,11 @@
+[project]
+name = "genie-agent-dabs"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "databricks-bundles==1.32.0",
+    "pydabs-genie-agent-retarget==0.1.2",
+]

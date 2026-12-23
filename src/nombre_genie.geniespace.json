@@ -1,0 +1,764 @@
+{
+  "benchmarks": {
+    "questions": [
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT c.country, SUM(t.totalPrice) AS total_revenue\n",
+              "FROM samples.bakehouse.sales_transactions t\n",
+              "JOIN samples.bakehouse.sales_customers c ON t.customerID = c.customerID\n",
+              "GROUP BY c.country\n",
+              "ORDER BY total_revenue DESC\n",
+              "LIMIT 1"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "bbbb0000000000000000000000000005",
+        "question": [
+          "Which country's customers generated the most revenue, and how much?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT COUNT(*) AS franchises_without_supplier\n",
+              "FROM samples.bakehouse.sales_franchises f\n",
+              "LEFT JOIN samples.bakehouse.sales_suppliers s ON f.supplierID = s.supplierID\n",
+              "WHERE s.supplierID IS NULL"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "evaluation_note": [
+          "The correct answer is 21; an INNER JOIN approach is wrong because it drops the unmatched franchises."
+        ],
+        "id": "bbbb0000000000000000000000000004",
+        "question": [
+          "How many of the 48 franchises do not have a matching supplier record?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT COUNT(DISTINCT r.new_id) AS review_count\n",
+              "FROM samples.bakehouse.media_customer_reviews r\n",
+              "JOIN samples.bakehouse.sales_franchises f ON r.franchiseID = f.franchiseID\n",
+              "WHERE f.name = 'Golden Crumbs'"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "evaluation_note": [
+          "Counting DISTINCT new_id in media_customer_reviews; counting rows in media_gold_reviews_chunked is wrong."
+        ],
+        "id": "bbbb0000000000000000000000000003",
+        "question": [
+          "How many reviews did the franchise named 'Golden Crumbs' receive?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT product, SUM(quantity) AS items_sold\n",
+              "FROM samples.bakehouse.sales_transactions\n",
+              "GROUP BY product\n",
+              "ORDER BY items_sold DESC\n",
+              "LIMIT 1"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "bbbb0000000000000000000000000002",
+        "question": [
+          "Which product sold the most units, and how many units did it sell?"
+        ]
+      },
+      {
+        "answer": [
+          {
+            "content": [
+              "SELECT SUM(totalPrice) AS total_revenue FROM samples.bakehouse.sales_transactions"
+            ],
+            "format": "SQL"
+          }
+        ],
+        "id": "bbbb0000000000000000000000000001",
+        "question": [
+          "What was the total revenue across all transactions?"
+        ]
+      }
+    ]
+  },
+  "config": {
+    "sample_questions": [
+      {
+        "id": "aaaa0000000000000000000000000001",
+        "question": [
+          "What was the total revenue across all transactions?"
+        ]
+      },
+      {
+        "id": "aaaa0000000000000000000000000002",
+        "question": [
+          "Which product sold the most units?"
+        ]
+      },
+      {
+        "id": "aaaa0000000000000000000000000003",
+        "question": [
+          "What are the top 5 franchises by total revenue?"
+        ]
+      },
+      {
+        "id": "aaaa0000000000000000000000000004",
+        "question": [
+          "How many reviews did each franchise receive?"
+        ]
+      },
+      {
+        "id": "aaaa0000000000000000000000000005",
+        "question": [
+          "Which suppliers are approved and what ingredients do they supply?"
+        ]
+      },
+      {
+        "id": "aaaa0000000000000000000000000006",
+        "question": [
+          "Find reviews that mention Outback Oatmeal"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "column_configs": [
+          {
+            "column_name": "franchiseID",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "new_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "review_date",
+            "enable_format_assistance": true
+          }
+        ],
+        "description": [
+          "One row per customer review (204 reviews; new_id is unique). Each review is free text about a Bakehouse franchise and often mentions product names and store locations. review_date covers May 20-31, 2024. Join to sales_franchises on franchiseID. Use this table for review counts and full review text; media_gold_reviews_chunked contains the same reviews split into chunks."
+        ],
+        "identifier": "samples.bakehouse.media_customer_reviews"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "chunk_id",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "chunked_text",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "franchiseID",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "review_uri",
+            "enable_format_assistance": true
+          }
+        ],
+        "description": [
+          "Customer reviews split into chunks for text and AI processing. One row per chunk (196 rows, 138 distinct chunk_id): a single review can span multiple chunks, so COUNT(*) here is NOT a review count. The review_date in this table (June 3, 2024) is the processing/ingestion date, NOT when the review was written; actual review dates live in media_customer_reviews.review_date. franchiseID joins to sales_franchises; review_uri points to the source storage location."
+        ],
+        "identifier": "samples.bakehouse.media_gold_reviews_chunked"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "address",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "city",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "continent",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "country",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customerID",
+            "enable_format_assistance": true,
+            "synonyms": [
+              "customer id",
+              "customer number"
+            ]
+          },
+          {
+            "column_name": "email_address",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "first_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "gender",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "last_name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "phone_number",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "postal_zip_code",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "state",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          }
+        ],
+        "description": [
+          "One row per customer (300 customers). Location fields (city, state, country, continent) reflect the customer's home address. Join to sales_transactions on customerID; a customer can have many transactions."
+        ],
+        "identifier": "samples.bakehouse.sales_customers"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "city",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "country",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "district",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "franchiseID",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "franchise id",
+              "store id"
+            ]
+          },
+          {
+            "column_name": "name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "franchise name",
+              "store name"
+            ]
+          },
+          {
+            "column_name": "size",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "store size"
+            ]
+          },
+          {
+            "column_name": "supplierID",
+            "enable_format_assistance": true,
+            "synonyms": [
+              "supplier id"
+            ]
+          },
+          {
+            "column_name": "zipcode",
+            "enable_format_assistance": true
+          }
+        ],
+        "description": [
+          "One row per Bakehouse franchise (48 franchises). size is the store size category with values S, M, L, XL, XXL. supplierID links to sales_suppliers, but only supplierIDs 4000000-4000026 exist there; the 21 franchises with supplierID 4000027-4000047 have no matching supplier record. Join to sales_transactions and both review tables on franchiseID."
+        ],
+        "identifier": "samples.bakehouse.sales_franchises"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "approved",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "city",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "continent",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "ingredient",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "ingredient supplied"
+            ]
+          },
+          {
+            "column_name": "name",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "supplier name"
+            ]
+          },
+          {
+            "column_name": "supplierID",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "supplier id"
+            ]
+          }
+        ],
+        "description": [
+          "One row per ingredient supplier (27 suppliers, supplierIDs 4000000-4000026, all with approved = 'Y'). ingredient is the main ingredient supplied. Reached from sales_franchises.supplierID; only 27 of 48 franchises have a matching supplier."
+        ],
+        "identifier": "samples.bakehouse.sales_suppliers"
+      },
+      {
+        "column_configs": [
+          {
+            "column_name": "cardNumber",
+            "enable_format_assistance": true
+          },
+          {
+            "column_name": "customerID",
+            "enable_format_assistance": true,
+            "synonyms": [
+              "customer id",
+              "customer number"
+            ]
+          },
+          {
+            "column_name": "dateTime",
+            "enable_format_assistance": true,
+            "synonyms": [
+              "transaction date",
+              "purchase date",
+              "timestamp"
+            ]
+          },
+          {
+            "column_name": "franchiseID",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "franchise id",
+              "store id"
+            ]
+          },
+          {
+            "column_name": "paymentMethod",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "payment method",
+              "card type"
+            ]
+          },
+          {
+            "column_name": "product",
+            "enable_entity_matching": true,
+            "enable_format_assistance": true,
+            "synonyms": [
+              "product name",
+              "cookie"
+            ]
+          },
+          {
+            "column_name": "quantity",
+            "enable_format_assistance": true,
+            "synonyms": [
+              "units",
+              "items"
+            ]
+          },
+          {
+            "column_name": "totalPrice",
+            "enable_format_assistance": true,
+            "synonyms": [
+              "revenue",
+              "sales amount",
+              "line total"
+            ]
+          },
+          {
+            "column_name": "transactionID",
+            "enable_format_assistance": true,
+            "synonyms": [
+              "transaction id",
+              "order id"
+            ]
+          },
+          {
+            "column_name": "unitPrice",
+            "enable_format_assistance": true,
+            "synonyms": [
+              "price",
+              "price per unit"
+            ]
+          }
+        ],
+        "description": [
+          "One row per sales transaction (3,333 rows; transactionID is unique): each transaction is a single product purchase. unitPrice and totalPrice are integer US dollars; totalPrice always equals quantity x unitPrice, and unitPrice is 3 for every product. dateTime is the purchase timestamp (UTC) covering May 1-17, 2024. paymentMethod values: visa, mastercard, amex. There are 6 products. Join to sales_customers on customerID and sales_franchises on franchiseID."
+        ],
+        "identifier": "samples.bakehouse.sales_transactions"
+      }
+    ]
+  },
+  "instructions": {
+    "example_question_sqls": [
+      {
+        "id": "abab0000000000000000000000000001",
+        "question": [
+          "Which franchises generated the most revenue?"
+        ],
+        "sql": [
+          "SELECT f.name, f.city, f.country, SUM(t.totalPrice) AS total_revenue\n",
+          "FROM samples.bakehouse.sales_transactions t\n",
+          "JOIN samples.bakehouse.sales_franchises f ON t.franchiseID = f.franchiseID\n",
+          "GROUP BY f.name, f.city, f.country\n",
+          "ORDER BY total_revenue DESC\n",
+          "LIMIT 10"
+        ],
+        "usage_guidance": [
+          "Use when the user asks for sales or revenue by franchise, store, or location."
+        ]
+      },
+      {
+        "id": "abab0000000000000000000000000002",
+        "question": [
+          "How many reviews did each franchise receive?"
+        ],
+        "sql": [
+          "SELECT f.name, f.city, COUNT(DISTINCT r.new_id) AS review_count\n",
+          "FROM samples.bakehouse.media_customer_reviews r\n",
+          "JOIN samples.bakehouse.sales_franchises f ON r.franchiseID = f.franchiseID\n",
+          "GROUP BY f.name, f.city\n",
+          "ORDER BY review_count DESC"
+        ],
+        "usage_guidance": [
+          "Use for review volume questions. Always count DISTINCT new_id in media_customer_reviews, never rows in media_gold_reviews_chunked."
+        ]
+      },
+      {
+        "id": "abab0000000000000000000000000003",
+        "question": [
+          "What is the total revenue and items sold by product?"
+        ],
+        "sql": [
+          "SELECT product, SUM(totalPrice) AS total_revenue, SUM(quantity) AS items_sold\n",
+          "FROM samples.bakehouse.sales_transactions\n",
+          "GROUP BY product\n",
+          "ORDER BY total_revenue DESC"
+        ],
+        "usage_guidance": [
+          "Use for product performance questions; no joins needed because product lives on the transaction row."
+        ]
+      }
+    ],
+    "join_specs": [
+      {
+        "comment": [
+          "Sales transactions to customers"
+        ],
+        "id": "ffff0000000000000000000000000001",
+        "instruction": [
+          "Every transaction has exactly one customer; all customerIDs in transactions exist in sales_customers."
+        ],
+        "left": {
+          "alias": "t",
+          "identifier": "samples.bakehouse.sales_transactions"
+        },
+        "right": {
+          "alias": "c",
+          "identifier": "samples.bakehouse.sales_customers"
+        },
+        "sql": [
+          "t.customerID = c.customerID\n",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "comment": [
+          "Sales transactions to franchises"
+        ],
+        "id": "ffff0000000000000000000000000002",
+        "instruction": [
+          "Every transaction belongs to exactly one franchise; use to bring franchise name, city, country or size into sales analysis."
+        ],
+        "left": {
+          "alias": "t",
+          "identifier": "samples.bakehouse.sales_transactions"
+        },
+        "right": {
+          "alias": "f",
+          "identifier": "samples.bakehouse.sales_franchises"
+        },
+        "sql": [
+          "t.franchiseID = f.franchiseID\n",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "comment": [
+          "Customer reviews to franchises"
+        ],
+        "id": "ffff0000000000000000000000000003",
+        "instruction": [
+          "Every review is about one franchise; use to report reviews by franchise name or location."
+        ],
+        "left": {
+          "alias": "r",
+          "identifier": "samples.bakehouse.media_customer_reviews"
+        },
+        "right": {
+          "alias": "f",
+          "identifier": "samples.bakehouse.sales_franchises"
+        },
+        "sql": [
+          "r.franchiseID = f.franchiseID\n",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "comment": [
+          "Chunked reviews to franchises"
+        ],
+        "id": "ffff0000000000000000000000000004",
+        "instruction": [
+          "Same franchiseID as media_customer_reviews; remember a review spans multiple chunk rows."
+        ],
+        "left": {
+          "alias": "cr",
+          "identifier": "samples.bakehouse.media_gold_reviews_chunked"
+        },
+        "right": {
+          "alias": "f",
+          "identifier": "samples.bakehouse.sales_franchises"
+        },
+        "sql": [
+          "cr.franchiseID = f.franchiseID\n",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      },
+      {
+        "comment": [
+          "Franchises to suppliers"
+        ],
+        "id": "ffff0000000000000000000000000005",
+        "instruction": [
+          "Incomplete join: only 27 of 48 franchises match a supplier (supplierIDs 4000000-4000026 exist; 4000027-4000047 have no supplier record). Use LEFT JOIN from franchises to suppliers when analyzing all franchises; an INNER JOIN silently drops 21 franchises."
+        ],
+        "left": {
+          "alias": "f",
+          "identifier": "samples.bakehouse.sales_franchises"
+        },
+        "right": {
+          "alias": "s",
+          "identifier": "samples.bakehouse.sales_suppliers"
+        },
+        "sql": [
+          "f.supplierID = s.supplierID\n",
+          "--rt=FROM_RELATIONSHIP_TYPE_MANY_TO_ONE--"
+        ]
+      }
+    ],
+    "sql_snippets": {
+      "expressions": [
+        {
+          "alias": "customer_name",
+          "display_name": "Customer full name",
+          "id": "dddd0000000000000000000000000001",
+          "instruction": [
+            "Use with alias c for samples.bakehouse.sales_customers."
+          ],
+          "sql": [
+            "CONCAT(c.first_name, ' ', c.last_name)"
+          ],
+          "synonyms": [
+            "customer name",
+            "nombre completo del cliente"
+          ]
+        },
+        {
+          "alias": "pct_of_total_revenue",
+          "display_name": "Percent of total revenue",
+          "id": "dddd0000000000000000000000000002",
+          "instruction": [
+            "Use in a grouped query over samples.bakehouse.sales_transactions; returns each group's share of overall revenue in percent."
+          ],
+          "sql": [
+            "SUM(totalPrice) * 100.0 / SUM(SUM(totalPrice)) OVER ()"
+          ],
+          "synonyms": [
+            "revenue share",
+            "revenue percentage",
+            "porcentaje de ingresos"
+          ]
+        }
+      ],
+      "filters": [
+        {
+          "display_name": "Approved suppliers",
+          "id": "eeee0000000000000000000000000001",
+          "instruction": [
+            "Apply to samples.bakehouse.sales_suppliers. 'Y' means approved; 'Y' is currently the only value in the data."
+          ],
+          "sql": [
+            "approved = 'Y'"
+          ],
+          "synonyms": [
+            "approved",
+            "aprobados",
+            "suppliers aprobados"
+          ]
+        }
+      ],
+      "measures": [
+        {
+          "alias": "total_revenue",
+          "display_name": "Total sales revenue",
+          "id": "cccc0000000000000000000000000001",
+          "instruction": [
+            "Use on samples.bakehouse.sales_transactions. Amounts are integer US dollars."
+          ],
+          "sql": [
+            "SUM(totalPrice)"
+          ],
+          "synonyms": [
+            "revenue",
+            "total sales",
+            "sales",
+            "ingresos",
+            "ventas"
+          ]
+        },
+        {
+          "alias": "items_sold",
+          "display_name": "Items sold",
+          "id": "cccc0000000000000000000000000002",
+          "instruction": [
+            "Use on samples.bakehouse.sales_transactions."
+          ],
+          "sql": [
+            "SUM(quantity)"
+          ],
+          "synonyms": [
+            "units sold",
+            "units",
+            "quantity sold",
+            "unidades vendidas"
+          ]
+        },
+        {
+          "alias": "transaction_count",
+          "display_name": "Number of transactions",
+          "id": "cccc0000000000000000000000000003",
+          "instruction": [
+            "Use on samples.bakehouse.sales_transactions; one row equals one transaction."
+          ],
+          "sql": [
+            "COUNT(*)"
+          ],
+          "synonyms": [
+            "transaction count",
+            "number of sales",
+            "order count",
+            "cantidad de transacciones"
+          ]
+        },
+        {
+          "alias": "avg_transaction_value",
+          "display_name": "Average transaction value",
+          "id": "cccc0000000000000000000000000004",
+          "instruction": [
+            "Use on samples.bakehouse.sales_transactions. Integer US dollars."
+          ],
+          "sql": [
+            "SUM(totalPrice) / COUNT(*)"
+          ],
+          "synonyms": [
+            "average order value",
+            "average sale",
+            "ticket promedio"
+          ]
+        },
+        {
+          "alias": "review_count",
+          "display_name": "Review count",
+          "id": "cccc0000000000000000000000000005",
+          "instruction": [
+            "Use on samples.bakehouse.media_customer_reviews, where new_id is unique per review. Do not count rows in media_gold_reviews_chunked as reviews; that table splits each review into multiple chunks."
+          ],
+          "sql": [
+            "COUNT(DISTINCT new_id)"
+          ],
+          "synonyms": [
+            "number of reviews",
+            "reviews received",
+            "cantidad de reseñas"
+          ]
+        }
+      ]
+    },
+    "text_instructions": [
+      {
+        "content": [
+          "Bakehouse is a simulated bakery franchise business. Key business facts:\n",
+          "- Money: all amounts are integer US dollars. On every transaction row totalPrice = quantity x unitPrice, and unitPrice is 3 for all products. Compute revenue with SUM(totalPrice), never with unitPrice alone.\n",
+          "- Time windows: sales_transactions covers May 1-17, 2024 (dateTime is UTC). media_customer_reviews covers May 20-31, 2024. In media_gold_reviews_chunked, review_date (June 3, 2024) is the processing/ingestion date, not the date the review was written; do not treat it as the review date.\n",
+          "- Reviews: media_customer_reviews has one row per review (new_id is unique); use it to count reviews or read full text. media_gold_reviews_chunked splits those reviews into chunks (196 rows, 138 distinct chunk_id), so COUNT(*) there is not a review count. Review text often mentions product names and store districts.\n",
+          "- Suppliers: all 27 suppliers are approved ('Y'). The franchise-to-supplier join is incomplete: only supplierIDs 4000000-4000026 exist, so 21 of 48 franchises have no supplier. When analyzing all franchises by supplier attributes, use LEFT JOIN and report unmatched franchises rather than dropping them.\n",
+          "- Customers: sales_customers holds 300 customers; customer location fields describe the customer's home, not the franchise they bought from."
+        ],
+        "id": "b1b10000000000000000000000000001"
+      }
+    ]
+  },
+  "version": 2
+}

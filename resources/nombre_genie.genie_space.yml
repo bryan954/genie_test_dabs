@@ -1,0 +1,8 @@
+resources:
+  genie_spaces:
+    nombre_genie:
+      title: "Bakehouse Media and Sales Insights Agent"
+      warehouse_id: ${var.warehouse_id}
+      file_path: ../src/nombre_genie.geniespace.json
+      description: 'Answers sales, franchise, supplier, customer, and customer-review questions about the Bakehouse bakery franchise dataset (samples.bakehouse): revenue and product performance, franchise and location breakdowns, supplier coverage, and free-text review analysis.'
+      parent_path: ${workspace.root_path}
