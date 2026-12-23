@@ -1,0 +1,67 @@
+name: CI - DEV
+
+on:
+  push:
+    branches:
+      - dev
+
+permissions:
+  contents: read
+
+jobs:
+  validate-dev:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14.5'
+
+      - name: Setup Databricks CLI
+        uses: databricks/setup-cli@29d6ef6fff8633171b332ddf59dcf0989cb3c42f
+        with:
+          version: '1.32.0'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip==26.1.1
+          python -m pip install --group dev
+          python -m pip check
+
+      - name: Authenticate with Databricks
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID_DEV }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET_DEV }}
+        run: |
+          set -euo pipefail
+
+          TOKEN=$(curl --fail --silent --show-error \
+            --request POST \
+            --user "$DATABRICKS_CLIENT_ID:$DATABRICKS_CLIENT_SECRET" \
+            --data-urlencode "grant_type=client_credentials" \
+            --data-urlencode "scope=genie workspace sql unity-catalog:read" \
+            "${DATABRICKS_HOST%/}/oidc/v1/token" \
+            | jq -er '.access_token | select(type == "string" and length > 0)')
+
+          echo "::add-mask::$TOKEN"
+
+          echo "DATABRICKS_HOST=$DATABRICKS_HOST" >> "$GITHUB_ENV"
+          echo "DATABRICKS_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          echo "DATABRICKS_AUTH_TYPE=pat" >> "$GITHUB_ENV"
+
+      - name: Verify identity
+        run: databricks current-user me
+
+      - name: Validate bundle
+        run: databricks bundle validate -t dev
+
+      - name: Plan deployment
+        run: databricks bundle plan -t dev
