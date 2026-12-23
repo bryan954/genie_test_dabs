@@ -13,6 +13,10 @@ variables:
   schema_name:
     description: Esquema de Unity Catalog del ambiente destino.
 
+  genie_user_email:
+    description: Usuario autorizado para utilizar Genie en DEV.
+    default: ""
+
   warehouse_id:
     description: ID del SQL Warehouse obtenido por nombre en el workspace destino.
     lookup:
@@ -34,6 +38,12 @@ targets:
     variables:
       catalog_name: genie_dev
       schema_name: bakehouse_dev
+    resources:
+      genie_spaces:
+        nombre_genie:
+          permissions:
+            - user_name: ${var.genie_user_email}
+              level: CAN_RUN
 
   cert:
     mode: production
