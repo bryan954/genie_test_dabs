@@ -1,4 +1,4 @@
-name: CI - DEV
+name: CI/CD - DEV
 
 on:
   push:
@@ -8,8 +8,12 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: deploy-genie-dev
+  cancel-in-progress: false
+
 jobs:
-  validate-dev:
+  validate-and-deploy-dev:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
@@ -64,4 +68,10 @@ jobs:
         run: databricks bundle validate -t dev
 
       - name: Plan deployment
+        run: databricks bundle plan -t dev
+      
+      - name: Deploy bundle
+        run: databricks bundle deploy -t dev
+
+      - name: Verify deployment
         run: databricks bundle plan -t dev
