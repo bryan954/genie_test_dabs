@@ -16,6 +16,8 @@ jobs:
   validate-and-deploy-dev:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      BUNDLE_VAR_genie_user_email: ${{ secrets.GENIE_USER_DEV }}
 
     steps:
       - name: Checkout repository
@@ -44,6 +46,7 @@ jobs:
           DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST_DEV }}
           DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID_DEV }}
           DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET_DEV }}
+          
         run: |
           set -euo pipefail
 
@@ -51,7 +54,7 @@ jobs:
             --request POST \
             --user "$DATABRICKS_CLIENT_ID:$DATABRICKS_CLIENT_SECRET" \
             --data-urlencode "grant_type=client_credentials" \
-            --data-urlencode "scope=genie workspace sql unity-catalog:read" \
+            --data-urlencode "scope=genie workspace sql unity-catalog:read access-management" \
             "${DATABRICKS_HOST%/}/oidc/v1/token" \
             | jq -er '.access_token | select(type == "string" and length > 0)')
 
